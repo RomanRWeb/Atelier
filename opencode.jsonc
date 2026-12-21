@@ -1,0 +1,14 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permissions": [
+    { "action": "shell", "resource": "npm install *", "effect": "ask" },
+    { "action": "shell", "resource": "npm i *", "effect": "ask" },
+    { "action": "shell", "resource": "npm uninstall *", "effect": "ask" },
+    { "action": "shell", "resource": "rm -rf *", "effect": "ask" },
+    { "action": "shell", "resource": "git push *", "effect": "ask" },
+    { "action": "edit", "resource": "public/**/*.glb", "effect": "deny" },
+    { "action": "edit", "resource": "public/**/*.gltf", "effect": "deny" },
+    { "action": "edit", "resource": "public/**/*.ktx2", "effect": "deny" },
+    { "action": "edit", "resource": "public/**/*.hdr", "effect": "deny" }
+  ]
+}

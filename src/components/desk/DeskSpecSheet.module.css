@@ -1,0 +1,664 @@
+.screen {
+  min-height: 100vh;
+  background: #0b0c0f;
+  color: #e8eaed;
+  padding: 0 20px 40px;
+}
+
+.toolbar {
+  width: min(100%, 210mm);
+  margin: 0 auto;
+  padding: 18px 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.backLink {
+  color: #9aa1ab;
+  font-size: 13px;
+  transition: color 0.16s ease;
+}
+
+.backLink:hover {
+  color: #e8eaed;
+}
+
+.toolbarActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.toolbarHint {
+  font-size: 11.5px;
+  color: #9aa1ab;
+}
+
+.printButton {
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: #d8b26a;
+  color: #141414;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.printButton:hover {
+  filter: brightness(1.06);
+}
+
+.printButton:disabled {
+  opacity: 0.6;
+  cursor: default;
+  filter: none;
+}
+
+.printButton:focus-visible,
+.backLink:focus-visible {
+  outline: 2px solid #d8b26a;
+  outline-offset: 2px;
+}
+
+.loading {
+  min-height: 60vh;
+  display: grid;
+  place-items: center;
+  color: #9aa1ab;
+  font-size: 13px;
+}
+
+.sheet {
+  width: min(100%, 210mm);
+  margin: 0 auto;
+  padding: 13mm 12mm;
+  background: #ffffff;
+  color: #171a1f;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  font-size: 12px;
+  line-height: 1.45;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.docHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid #171a1f;
+}
+
+.brand {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #8c6425;
+}
+
+.docTitle {
+  margin-top: 6px;
+  font-size: 22px;
+  line-height: 1.15;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.docSubtitle {
+  margin-top: 5px;
+  color: #5c626b;
+  font-size: 11.5px;
+}
+
+.docMeta {
+  flex: none;
+  display: grid;
+  gap: 6px;
+  min-width: 190px;
+  max-width: 240px;
+}
+
+.docMeta > div {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.docMeta dt {
+  color: #5c626b;
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.docMeta dd {
+  text-align: right;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.configLink {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #dfe2e6;
+  color: #5c626b;
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.configLink > span:first-child {
+  flex: none;
+  white-space: nowrap;
+}
+
+.configUrl {
+  color: #4d5560;
+  font-size: 9px;
+  letter-spacing: 0;
+  text-transform: none;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+.section {
+  margin-top: 18px;
+}
+
+.sectionHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.sectionTitle {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #343941;
+  margin-bottom: 8px;
+}
+
+.sectionHead .sectionTitle {
+  margin-bottom: 0;
+}
+
+.sectionHint {
+  color: #5c626b;
+  font-size: 10px;
+}
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.summaryItem {
+  padding: 8px 9px;
+  border: 1px solid #dfe2e6;
+  border-radius: 6px;
+  background: #fafafa;
+}
+
+.summaryItem dt {
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #5c626b;
+}
+
+.summaryItem dd {
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.diagramFrame {
+  border: 1px solid #dfe2e6;
+  border-radius: 8px;
+  background: #fcfbf8;
+  padding: 4px 6px 0;
+}
+
+.diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 156mm;
+}
+
+.diagramOutline {
+  fill: #f6f3ec;
+  stroke: #202328;
+  stroke-width: 2;
+}
+
+.diagramDimension {
+  fill: none;
+  stroke: #5c626b;
+  stroke-width: 1;
+}
+
+.diagramLabel {
+  fill: #343941;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.diagramCornerLeader {
+  stroke: #b08a4b;
+  stroke-width: 1;
+}
+
+.diagramCornerText {
+  fill: #7c5a21;
+  font-size: 12px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: #fcfbf8;
+  stroke-width: 3px;
+}
+
+.diagramPanelSide {
+  fill: #d9dde2;
+  stroke: #40464f;
+  stroke-width: 1.2;
+}
+
+.diagramPanelBack {
+  fill: #e7d6b4;
+  stroke: #8a6429;
+  stroke-width: 1.2;
+}
+
+.diagramLeg {
+  fill: #fcfbf8;
+  stroke: #202328;
+  stroke-width: 1.5;
+}
+
+.diagramPedestal {
+  fill: #f2e6cd;
+  stroke: #9b742f;
+  stroke-width: 1.6;
+}
+
+.diagramPedestalBadge {
+  fill: #2b2f35;
+}
+
+.diagramPedestalLabel {
+  fill: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.diagramPedestalArrow {
+  fill: none;
+  stroke: #7a5d2e;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.diagramWorkingText {
+  fill: #4a5058;
+  font-size: 12px;
+}
+
+.diagramWorkingArrow {
+  fill: none;
+  stroke: #4a5058;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 7px 8px 6px;
+  border-top: 1px solid #e8eaed;
+  margin-top: 2px;
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #5c626b;
+  font-size: 10px;
+}
+
+.legendMark {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border: 1px solid #202328;
+}
+
+.legendMarkTop {
+  background: #f6f3ec;
+}
+
+.legendMarkPanel {
+  background: #d9dde2;
+  border-color: #40464f;
+}
+
+.legendMarkBack {
+  background: #e7d6b4;
+  border-color: #8a6429;
+}
+
+.legendMarkPedestal {
+  background: #f2e6cd;
+  border-color: #9b742f;
+}
+
+.legendMarkLeg {
+  border-radius: 50%;
+  background: #fcfbf8;
+}
+
+.legendArrow {
+  color: #7a5d2e;
+  font-weight: 700;
+}
+
+.composition {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.compositionCard {
+  border: 1px solid #dfe2e6;
+  border-radius: 6px;
+  padding: 9px 10px;
+  break-inside: avoid;
+}
+
+.compositionCard h3 {
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #343941;
+  margin-bottom: 6px;
+}
+
+.pairList {
+  display: grid;
+  gap: 4px;
+}
+
+.pairList > div {
+  display: grid;
+  grid-template-columns: minmax(82px, 0.7fr) minmax(0, 1.3fr);
+  gap: 8px;
+}
+
+.pairList dt {
+  color: #5c626b;
+  font-size: 10px;
+}
+
+.pairList dd {
+  font-size: 10.5px;
+  overflow-wrap: anywhere;
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.pedestalTable,
+.estimateTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10px;
+}
+
+.pedestalTable th,
+.pedestalTable td,
+.estimateTable th,
+.estimateTable td {
+  padding: 5px 6px;
+  border-bottom: 1px solid #e4e7ea;
+  text-align: left;
+  vertical-align: top;
+}
+
+.pedestalTable th,
+.estimateTable th {
+  border-bottom: 1.5px solid #9aa1ab;
+  color: #4d5560;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.pedestalTable tr,
+.estimateTable tr {
+  break-inside: avoid;
+}
+
+.estimateTable {
+  margin-top: 2px;
+}
+
+.numCell,
+.numCol {
+  text-align: right !important;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.groupRow td {
+  background: #f4f2ed;
+  font-weight: 600;
+  color: #343941;
+}
+
+.itemLabel {
+  display: block;
+}
+
+.itemDetail {
+  display: block;
+  color: #5c626b;
+  font-size: 9.5px;
+  margin-top: 1px;
+}
+
+.totalRow td {
+  font-weight: 700;
+  font-size: 12px;
+  border-top: 1.5px solid #171a1f;
+  border-bottom: 0;
+  padding-top: 8px;
+}
+
+.disclaimer {
+  margin-top: 8px;
+  color: #5c626b;
+  font-size: 9.5px;
+}
+
+.notes {
+  margin: 0;
+  padding-left: 16px;
+  display: grid;
+  gap: 3px;
+  color: #4d5560;
+  font-size: 10px;
+}
+
+.docFooter {
+  margin-top: 16px;
+  padding-top: 8px;
+  border-top: 1px solid #dfe2e6;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #5c626b;
+  font-size: 9.5px;
+}
+
+.docFooter > span {
+  min-width: 0;
+}
+
+.docFooter > span:first-child {
+  flex: none;
+  white-space: nowrap;
+}
+
+.docFooter > span:last-child {
+  flex: 1 1 auto;
+  text-align: right;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+@media screen and (max-width: 720px) {
+  .screen {
+    padding: 0 12px 24px;
+  }
+
+  .toolbar {
+    flex-wrap: wrap;
+    padding: 14px 0 12px;
+  }
+
+  .toolbarActions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .printButton {
+    flex: none;
+  }
+
+  .sheet {
+    padding: 20px 14px;
+    font-size: 11.5px;
+  }
+
+  .docHeader {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .docMeta {
+    max-width: none;
+    width: 100%;
+  }
+
+  .docMeta dd {
+    text-align: left;
+  }
+
+  .summaryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .composition {
+    grid-template-columns: 1fr;
+  }
+
+  .docFooter {
+    flex-direction: column;
+  }
+
+  .docFooter > span:last-child {
+    text-align: left;
+  }
+}
+
+@media print {
+  :global(html),
+  :global(body) {
+    background: #ffffff !important;
+    color-scheme: light !important;
+  }
+
+  .screen {
+    min-height: 0;
+    padding: 0;
+    background: #ffffff;
+    color: #171a1f;
+  }
+
+  .toolbar {
+    display: none !important;
+  }
+
+  .sheet {
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .compositionCard,
+  .diagramFrame,
+  .summaryGrid,
+  .notes {
+    break-inside: avoid;
+  }
+
+  .sectionTitle {
+    break-after: avoid;
+  }
+
+  .pedestalTable thead,
+  .estimateTable thead {
+    display: table-header-group;
+  }
+
+  .tableWrap {
+    overflow: visible;
+  }
+
+  .docFooter > span:last-child {
+    display: none;
+  }
+
+  .pedestalTable,
+  .estimateTable {
+    font-size: 9px;
+  }
+
+  .pedestalTable th,
+  .pedestalTable td,
+  .estimateTable th,
+  .estimateTable td {
+    padding: 4px 5px;
+  }
+}
+
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}

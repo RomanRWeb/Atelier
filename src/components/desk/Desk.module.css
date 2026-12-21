@@ -1,0 +1,1017 @@
+.panelInner {
+  display: contents;
+}
+
+.stickyHeader {
+  position: sticky;
+  top: -26px;
+  z-index: 10;
+  flex: none;
+  margin: -26px -24px 0;
+  padding: 12px 24px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+}
+
+.stickySpecButton {
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #141414;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: filter 0.16s ease;
+}
+
+.stickySpecButton:hover {
+  filter: brightness(1.06);
+}
+
+.stickySpecButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.diagramWrap {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-sunken);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.planTabs {
+  display: flex;
+  gap: 4px;
+  align-self: flex-end;
+  padding: 3px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.planTab {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 10.5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    color 0.16s ease,
+    background-color 0.16s ease;
+}
+
+.planTab:hover {
+  color: var(--text);
+}
+
+.planTab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.planTabActive {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.planIcon {
+  font-size: 14px;
+  flex: none;
+}
+
+.planPanel {
+  min-width: 0;
+}
+
+.planPanel:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+
+.diagramCanvas {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+}
+
+.diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.dimLabel {
+  fill: var(--text-muted);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dimensionHandle {
+  position: absolute;
+  /* 40 px hit area with a 22 px round button inside. */
+  width: 40px;
+  height: 40px;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  z-index: 3;
+  touch-action: none;
+  user-select: none;
+}
+
+.dimensionHandle::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  background: var(--bg-elevated);
+  transition:
+    transform 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.dimensionHandleIcon {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  display: block;
+  pointer-events: none;
+}
+
+.dimensionHandleIconHorizontal {
+  transform: rotate(0deg);
+}
+
+.dimensionHandleIconVertical {
+  transform: rotate(90deg);
+}
+
+.dimensionHandleX {
+  cursor: ew-resize;
+}
+
+.dimensionHandleY {
+  cursor: ns-resize;
+}
+
+.dimensionHandle:hover::before,
+.dimensionHandle:focus-visible::before {
+  transform: translate(-50%, -50%) scale(1.08);
+  background: var(--accent-soft);
+}
+
+.dimensionHandle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.dimensionHandleActive {
+  color: var(--bg);
+}
+
+.dimensionHandleActive::before {
+  transform: translate(-50%, -50%);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.areaLabel {
+  fill: var(--text-dim);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.obstacle {
+  fill: var(--text-dim);
+  opacity: 0.22;
+}
+
+.clearanceZone {
+  fill: none;
+  stroke: var(--text-dim);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.clearanceZoneBlocked {
+  stroke: var(--danger);
+  opacity: 1;
+}
+
+.pedestalShape {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.pedestalShapeInvalid {
+  fill: var(--danger-soft);
+  stroke: var(--danger);
+}
+
+.pedestalShapeIdle {
+  fill: rgba(255, 255, 255, 0.05);
+  stroke: var(--text-dim);
+  stroke-width: 1.2;
+}
+
+.pedestalArrow {
+  stroke: var(--accent);
+}
+
+.pedestalArrowInvalid {
+  stroke: var(--danger);
+}
+
+.pedestalArrowIdle {
+  stroke: var(--text-dim);
+}
+
+.pedestalDrag {
+  position: absolute;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+  z-index: 2;
+}
+
+.pedestalDragActive {
+  z-index: 4;
+  cursor: grab;
+}
+
+.pedestalDrag:hover,
+.pedestalDrag:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.pedestalDrag:active {
+  cursor: grabbing;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.input {
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.segmentedThree {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.pedestalGroup {
+  gap: 10px;
+}
+
+.backPanelBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.clampHint {
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--accent);
+}
+
+.clampToasts {
+  position: fixed;
+  top: calc(54px + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(100vw - 32px), 420px);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.clampToast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-size: 12.5px;
+  line-height: 1.4;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.clampToast span {
+  flex: 1;
+}
+
+.clampToastClose {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.clampToastClose:hover {
+  color: var(--text);
+  background: var(--bg);
+}
+
+.clampToastClose:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.pedestalTabsBar {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pedestalTabs {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.pedestalTabWrap {
+  display: flex;
+  align-items: center;
+  flex: none;
+  border-radius: 7px;
+  background: transparent;
+  transition: background-color 0.16s ease;
+}
+
+.pedestalTabWrapActive {
+  background: var(--accent-soft);
+}
+
+.pedestalTab {
+  padding: 6px 4px 6px 9px;
+  border: 0;
+  border-radius: 7px 0 0 7px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pedestalTabWrapActive .pedestalTab {
+  color: var(--accent);
+}
+
+.pedestalTabClose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  align-self: stretch;
+  padding: 0;
+  border: 0;
+  border-radius: 0 7px 7px 0;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pedestalTabClose:hover {
+  color: var(--danger);
+  background: var(--bg);
+}
+
+.pedestalAdd {
+  flex: none;
+  width: 34px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--accent);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pedestalAdd:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.pedestalAdd:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pedestalTab:focus-visible,
+.pedestalTabClose:focus-visible,
+.pedestalAdd:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.pedestalTabPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.pedestalTabPanel:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.pedestalRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pedestalRow .segmented {
+  flex: 1;
+}
+
+.rowsTable {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rowHeader,
+.rowLine {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) 88px 26px;
+  align-items: center;
+  gap: 8px;
+}
+
+.rowHeader {
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.rowIndex {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.rowSelect,
+.rowInput,
+.angleInput {
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rowSelect {
+  padding: 0 6px;
+  min-width: 0;
+}
+
+.rowInput {
+  width: 100%;
+  padding: 0 8px;
+  text-align: right;
+}
+
+.angleInput {
+  width: 72px;
+  padding: 0 8px;
+  text-align: right;
+}
+
+.angleUnit {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.rowSelect:focus-visible,
+.rowInput:focus-visible,
+.angleInput:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.rowRemove {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.rowRemove:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--bg);
+}
+
+.rowRemove:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.rowRemove:focus-visible,
+.addRowButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.rowFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.addRowButton {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.addRowButton:hover:not(:disabled) {
+  border-color: var(--text-dim);
+  color: var(--text);
+}
+
+.addRowButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.rowsTotal {
+  font-size: 11px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.facingBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.presetRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.presetButton {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition:
+    border-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.presetButton:hover:not(:disabled) {
+  border-color: var(--text-dim);
+  color: var(--text);
+}
+
+.presetButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.presetButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.pedestalError {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--danger);
+}
+
+.segment:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.checkbox:focus-visible,
+.slider:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.segment {
+  padding: 8px 6px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.segment:hover {
+  color: var(--text);
+}
+
+.segmentActive {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.checkRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.wingChoices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 4px;
+}
+
+.checkbox {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+
+.sliderRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: opacity 0.16s ease;
+}
+
+/* Group has no selected corners yet: dimmed, but still focusable. */
+.sliderRowIdle {
+  opacity: 0.5;
+}
+
+.slider {
+  flex: 1;
+  accent-color: var(--accent);
+}
+
+.sliderValue {
+  min-width: 52px;
+  text-align: right;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sliderLabel {
+  min-width: 78px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.modeHint {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-dim);
+}
+
+.resetButton {
+  align-self: flex-start;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition:
+    border-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.resetButton:hover {
+  border-color: var(--text-dim);
+  color: var(--text);
+}
+
+.resetButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.cornerButton {
+  position: absolute;
+  /* 40 px hit area with a 10 px visible dot inside. */
+  width: 40px;
+  height: 40px;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  z-index: 2;
+}
+
+.cornerButton::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid var(--text-dim);
+  background: var(--bg-elevated);
+  transition:
+    transform 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.cornerButton:hover::before {
+  transform: scale(1.25);
+  border-color: var(--text);
+}
+
+.cornerButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.cornerButtonActive::before {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.cornerButtonInner::before {
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+
+.cornerButtonInner:hover::before {
+  transform: rotate(45deg) scale(1.25);
+}
+
+.cornerButtonInner.cornerButtonActive::before {
+  background: var(--accent-inner);
+  border-color: var(--accent-inner);
+}
+
+@media (max-width: 639px) {
+  .cornerButton {
+    /* 44 px is the comfortable touch target on phones. */
+    width: 44px;
+    height: 44px;
+  }
+
+  .dimensionHandle {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+.footer {
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--text-dim);
+}
+
+@media (max-width: 1023px) {
+  .panelInner {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    grid-template-areas:
+      "price price"
+      "diagram plan"
+      "material support"
+      "actions actions";
+    gap: 14px 18px;
+    align-items: start;
+  }
+
+  .priceArea {
+    grid-area: price;
+  }
+
+  .panelInner .stickyHeader {
+    grid-area: price;
+    min-width: 0;
+  }
+
+  .stickyHeader {
+    position: static;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    display: block;
+  }
+
+  .stickySpecButton {
+    display: none;
+  }
+
+  .diagramWrap {
+    grid-area: diagram;
+    align-self: stretch;
+  }
+
+  .panelInner .planPanel {
+    grid-area: plan;
+    min-width: 0;
+  }
+
+  .panelInner .materialGroup {
+    grid-area: material;
+  }
+
+  .panelInner .supportGroup {
+    grid-area: support;
+  }
+
+  .panelInner .eyebrow {
+    margin-bottom: 4px;
+  }
+
+  .panelInner .price {
+    font-size: 22px;
+  }
+
+  .panelInner .priceRow {
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  .panelInner .priceNote {
+    order: -1;
+    font-size: 9.5px;
+  }
+
+  .panelInner .summary {
+    margin-top: 4px;
+    font-size: 12px;
+  }
+
+  .panelInner .legend {
+    margin-bottom: 6px;
+  }
+
+  .panelInner .swatches {
+    gap: 8px;
+  }
+
+  .panelInner .swatch {
+    width: 30px;
+    height: 30px;
+  }
+
+  .footer {
+    display: none;
+  }
+}
+
+@media (max-width: 639px) {
+    .panelInner {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+      "price"
+      "diagram"
+      "plan"
+      "material"
+      "support"
+      "actions";
+    }
+}

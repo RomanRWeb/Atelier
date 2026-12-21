@@ -1,0 +1,11 @@
+services:
+  e2e:
+    build: .
+    image: atelier-19-e2e
+    working_dir: /app
+    environment:
+      NEXT_TELEMETRY_DISABLED: "1"
+    volumes:
+      # Tests and baselines come from the host, so updates persist.
+      - ./e2e:/app/e2e
+      - ./test-results:/app/test-results
