@@ -2,6 +2,7 @@
 
 **Дата снимка:** 21 декабря 2026
 **Репозиторий:** https://github.com/RomanRWeb/Atelier
+**Демо:** https://atelier-murex-beta.vercel.app
 **Режим:** портфолио-проект, один разработчик.
 
 ---
@@ -636,9 +637,15 @@ Unit-тесты **сделаны**: 142 теста на ограничения, 
 ### Фаза 6 — публикация и деплой (2–4 ч, в самом конце)
 
 1. GitHub: публичный репозиторий `https://github.com/RomanRWeb/Atelier`,
-   приложение лежит в корне репозитория (Next.js).
-2. Автор коммитов: GitHub noreply `101462994+RomanRWeb@users.noreply.github.com`.
-3. Vercel: root directory — корень репозитория, framework Next.js.
+   приложение лежит в корне репозитория (Next.js); история — чистый
+   Initial commit с MIT + релизный коммит, автор —
+   `101462994+RomanRWeb@users.noreply.github.com`.
+2. Vercel: root directory — корень репозитория, framework Next.js;
+   прод-URL `https://atelier-murex-beta.vercel.app`. Для кастомного домена
+   задать `NEXT_PUBLIC_SITE_URL` в Vercel (используется в metadataBase,
+   canonical, Open Graph, `robots.txt` и `sitemap.xml`).
+3. `robots.txt`, `sitemap.xml` и `manifest.webmanifest` добавлены как
+   статические metadata routes.
 4. Проверить `/` и `/desk` на прод-URL, прогнать Lighthouse.
 5. Опционально: GitHub Actions с `docker compose run --rm --build e2e`.
 

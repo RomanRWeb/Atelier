@@ -4,7 +4,8 @@
 Первая загрузка — около 0.9 МБ, 120 fps, Lighthouse desktop 100/100/100/100
 (mobile: Accessibility / Best Practices / SEO — 100, Performance 96–98).
 
-**Демо:** локальный запуск, `npm install && npm run dev`.
+**Демо:** [atelier-murex-beta.vercel.app](https://atelier-murex-beta.vercel.app)
+(локальный запуск: `npm install && npm run dev`).
 **Исходники:** [github.com/RomanRWeb/Atelier](https://github.com/RomanRWeb/Atelier).
 **Модель:** [Poly Haven — Modern Arm Chair 01](https://polyhaven.com/a/modern_arm_chair_01), CC0.
 

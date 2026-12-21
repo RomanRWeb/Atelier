@@ -7,6 +7,7 @@
 
 Подробный разбор решений, компромиссов и цифр — в [CASE_STUDY.md](./CASE_STUDY.md).
 
+**Демо:** [atelier-murex-beta.vercel.app](https://atelier-murex-beta.vercel.app)
 **Репозиторий:** [github.com/RomanRWeb/Atelier](https://github.com/RomanRWeb/Atelier)
 
 ## Стек
