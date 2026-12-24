@@ -1,6 +1,10 @@
 # Atelier 19 — 3D-конфигуратор мебели
 
+[![CI](https://github.com/RomanRWeb/Atelier/actions/workflows/ci.yml/badge.svg)](https://github.com/RomanRWeb/Atelier/actions/workflows/ci.yml)
+
 Портфолио-проект: интерактивный конфигуратор мебели на Next.js и React Three Fiber.
+
+<img src="docs/screenshots/desk-p-panels-desktop.png" alt="Atelier 19 — конфигуратор стола П-формы со скруглениями и панелями крыльев" width="860" />
 
 **Цель** — показать работу с 3D в вебе: сцена, PBR-материалы, состояние,
 производительность на мобильных, тесты и бюджеты.
