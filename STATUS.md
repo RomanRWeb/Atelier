@@ -652,9 +652,12 @@ Unit-тесты **сделаны**: 142 теста на ограничения, 
    отдают 200.
 4. Проверены `/`, `/desk`, `/desk/spec`, glTF/Draco, цены и печать на
    прод-URL; финальный Lighthouse — см. §6; тег `v1.0`.
-5. Отложено в бэклог: кастомный домен, GitHub Actions с Docker-e2e,
-   заполнение GitHub About (Description/Topics/Social preview) и проверка
-   публичного Homepage.
+5. Оформление: GitHub About (описание, 8 topics, Homepage), Release `v1.0`,
+   hero-скриншот в README. `CI` (`.github/workflows/ci.yml`) на push/PR
+   проверяет lint, unit, build и tsc — зелёный (≈40 с). Полный Docker-e2e
+   оставлен локальным гейтом: на 2-ядерном hosted runner он шёл >20 мин
+   из-за программного WebGL и обрывался по таймауту; вынос в ручной
+   workflow или более мощный runner — в бэклоге.
 
 ---
 
@@ -671,7 +674,7 @@ Unit-тесты **сделаны**: 142 теста на ограничения, 
    тач-цели, мобильная таблица, `THREE.Clock`); robots/sitemap сделаны в
    Фазе 6.
 4. **Фаза 6 закрыта:** GitHub, Vercel, metadata routes, финальный
-   Lighthouse и тег `v1.0`. Дальше — бэклог ниже (начинать с кастомного
+   Lighthouse, CI и тег `v1.0`. Дальше — бэклог ниже (начинать с кастомного
    домена, когда определишься с именем).
 
 Начинать новую сессию стоит с этого файла, `AGENTS.md` и `CASE_STUDY.md` —
@@ -690,11 +693,10 @@ Unit-тесты **сделаны**: 142 теста на ограничения, 
   После покупки: Vercel → Domains, `NEXT_PUBLIC_SITE_URL=https://домен`,
   передеплой, обновить `src/lib/site.ts` fallback и перегенерировать
   `sitemap`/`robots`.
-- **GitHub About:** проверить Homepage (должен вести на публичный
-  прод-URL, а не на SSO-защищённый алиас), заполнить Description, Topics,
-  Social preview.
-- **GitHub Actions (опционально):** workflow с
-  `docker compose run --rm --build e2e`.
+- **GitHub Actions:** быстрый `CI` на push/PR (`lint`, unit, build,
+  `tsc --noEmit`) — зелёный. Опционально позже: полный Docker-e2e в
+  отдельном ручном workflow, self-hosted или более мощном runner (на
+  стандартном hosted runner 186 тестов не укладываются в 20 минут).
 - **Отложенные P2 Фазы 5:** FOUC дефолтной конфигурации из URL до
   гидрации; тач-цели 44 px; мобильная таблица тумб карточками;
   предупреждение `THREE.Clock` (обновление зависимости по согласованию).
