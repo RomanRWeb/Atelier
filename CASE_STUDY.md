@@ -1,8 +1,8 @@
 # Atelier 19 — 3D-конфигуратор мебели
 
 Портфолио-проект: интерактивный конфигуратор мебели на Next.js и React Three Fiber.
-Первая загрузка — около 0.9 МБ, 120 fps, Lighthouse desktop 100/100/100/100
-(mobile: Accessibility / Best Practices / SEO — 100, Performance 96–98).
+Первая загрузка — около 0.95 МБ, 120 fps, Lighthouse desktop 99–100
+(mobile: Accessibility / Best Practices / SEO — 100, Performance 95–99).
 
 **Демо:** [atelier-murex-beta.vercel.app](https://atelier-murex-beta.vercel.app)
 (локальный запуск: `npm install && npm run dev`).
@@ -262,7 +262,7 @@ npx @gltf-transform/cli optimize chair.gltf chair.glb \
 
 | Метрика | Значение |
 | --- | --- |
-| Первая загрузка: кресло / стол | ~938 KiB / **574 KiB** |
+| Первая загрузка: кресло / стол | ~948 KiB / **587 KiB** |
 | JS: основной бандл + чанк Three.js | ~425 КБ |
 | Модель + Draco (только кресло) | 292 + 73 КБ |
 | Шрифты | ~83 КБ |
@@ -270,22 +270,23 @@ npx @gltf-transform/cli optimize chair.gltf chair.glb \
 | Long tasks | 1 (~29 мс блокировки) |
 | Draw calls | ~11 (П); все тумбы — 4 instanced-батча |
 
-Стол обходится без ассетов: параметрическая геометрия даёт 574 KiB против
-938 KiB у кресла. Единственный long task — старт WebGL, а у кресла ещё и
+Стол обходится без ассетов: параметрическая геометрия даёт 587 KiB против
+948 KiB у кресла. Единственный long task — старт WebGL, а у кресла ещё и
 декодирование модели. Это разовая плата за инициализацию, а не деградация
 в рантайме.
 
-Финальный Lighthouse 13.9.0 на production-сборке, 18 декабря 2026
-(`next start`, Chromium; desktop-пресет и mobile-пресет):
+Финальный Lighthouse 13.9.0 на production-деплое Vercel
+(`https://atelier-murex-beta.vercel.app`), 24 декабря 2026 (Chromium;
+desktop-пресет и mobile-пресет, без отключения WebGL):
 
 | Страница | Desktop: Performance / A11y / BP / SEO | Mobile: Performance / A11y / BP / SEO | Transfer |
 | --- | --- | --- | --- |
-| `/` кресло | 100 / 100 / 100 / 100 | 98 / 100 / 100 / 100 | 938 KiB |
-| `/desk` прямоугольник | 100 / 100 / 100 / 100 | 96 / 100 / 100 / 100 | 574 KiB |
-| `/desk` П 2400×800: боковины, скругления, 2 тумбы | 100 / 100 / 100 / 100 | 98 / 100 / 100 / 100 | 574 KiB |
-| `/desk/spec` та же П-конфигурация | 100 / 100 / 100 / 100 | 97 / 100 / 100 / 100 | 248 KiB |
+| `/` кресло | 100 / 100 / 100 / 100 | 98 / 100 / 100 / 100 | 948 KiB |
+| `/desk` прямоугольник | 100 / 100 / 100 / 100 | 97 / 100 / 100 / 100 | 587 KiB |
+| `/desk` П 2400×800: боковины, скругления, 2 тумбы | 100 / 100 / 100 / 100 | 95–97 / 100 / 100 / 100 | 587 KiB |
+| `/desk/spec` та же П-конфигурация | 100 / 100 / 100 / 100 | 99 / 100 / 100 / 100 | 252 KiB |
 
-Печатная спецификация не грузит Three.js: её маршрут отдаёт 248 KiB и
+Печатная спецификация не грузит Three.js: её маршрут отдаёт 252 KiB и
 получает 100 по доступности на desktop после вынесения `<main>`,
 исправления контраста подписей и устранения layout shift от тулбара.
 
@@ -294,10 +295,11 @@ npx @gltf-transform/cli optimize chair.gltf chair.glb \
 
 ## Качество
 
-Lighthouse на production-сборке (18 декабря 2026, 13.9.0): desktop —
-**100 / 100 / 100 / 100** на `/`, `/desk` и `/desk/spec`; mobile —
-Performance 96–98, Accessibility / Best Practices / SEO — 100. Минимальная
-оценка доступности на старте была 93:
+Lighthouse на production-деплое Vercel (24 декабря 2026, 13.9.0): desktop —
+99–100 по Performance и **100 / 100 / 100** по Accessibility / Best Practices /
+SEO на `/`, `/desk` и `/desk/spec`; mobile — Performance 95–99
+(Accessibility / Best Practices / SEO — 100). Минимальная оценка доступности
+на старте была 93:
 
 - контраст служебного текста был 3.72:1 при норме 4.5 — токен осветлили до 5.1:1;
 - у страницы отсутствовал `<main>` — сцену обернули в него.
