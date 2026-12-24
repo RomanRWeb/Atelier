@@ -9,6 +9,7 @@ beforeEach(() => {
     plan: "size",
     activePedestalId: null,
     parkedPedestals: [],
+    lastRemovedPedestal: null,
     clampNotices: [],
   });
 });
@@ -644,6 +645,56 @@ describe("pedestal", () => {
     useDeskConfig.getState().removePedestal(first.id);
     expect(useDeskConfig.getState().pedestals).toEqual([]);
     expect(useDeskConfig.getState().activePedestalId).toBeNull();
+  });
+
+  it("undoes the last pedestal removal with its position and sections", () => {
+    useDeskConfig.getState().addPedestal();
+    useDeskConfig.getState().addPedestal();
+    useDeskConfig.getState().setPedestalFacadeMaterial("walnut");
+    useDeskConfig.getState().setPedestalRowKind(1, "door");
+    const [first, second] = useDeskConfig.getState().pedestals;
+
+    useDeskConfig.getState().removePedestal(second.id);
+    let state = useDeskConfig.getState();
+    expect(state.pedestals).toEqual([first]);
+    expect(state.lastRemovedPedestal?.index).toBe(1);
+    expect(state.lastRemovedPedestal?.pedestal.rows[1].kind).toBe("door");
+
+    useDeskConfig.getState().undoRemovePedestal();
+    state = useDeskConfig.getState();
+    expect(state.pedestals).toEqual([first, second]);
+    expect(state.activePedestalId).toBe(second.id);
+    expect(state.pedestalFacadeMaterial).toBe("walnut");
+    expect(state.lastRemovedPedestal).toBeNull();
+  });
+
+  it("restores the shared facade material when undoing the last pedestal", () => {
+    useDeskConfig.getState().addPedestal();
+    useDeskConfig.getState().setPedestalFacadeMaterial("walnut");
+    const only = useDeskConfig.getState().pedestals[0];
+
+    useDeskConfig.getState().removePedestal(only.id);
+    expect(useDeskConfig.getState().pedestalFacadeMaterial).toBeNull();
+
+    useDeskConfig.getState().undoRemovePedestal();
+    expect(useDeskConfig.getState().pedestals).toEqual([only]);
+    expect(useDeskConfig.getState().pedestalFacadeMaterial).toBe("walnut");
+  });
+
+  it("clears the undo slot when another pedestal is added", () => {
+    useDeskConfig.getState().addPedestal();
+    const first = useDeskConfig.getState().pedestals[0];
+    useDeskConfig.getState().removePedestal(first.id);
+    useDeskConfig.getState().addPedestal();
+    expect(useDeskConfig.getState().lastRemovedPedestal).toBeNull();
+  });
+
+  it("clears the undo slot when desk dimensions change", () => {
+    useDeskConfig.getState().addPedestal();
+    const first = useDeskConfig.getState().pedestals[0];
+    useDeskConfig.getState().removePedestal(first.id);
+    useDeskConfig.getState().setWidth(1800);
+    expect(useDeskConfig.getState().lastRemovedPedestal).toBeNull();
   });
 
   it("selects a pedestal by id", () => {

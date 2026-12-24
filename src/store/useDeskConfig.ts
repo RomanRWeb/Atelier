@@ -76,8 +76,15 @@ export type ClampNotice = {
 const MAX_CLAMP_NOTICES = 3;
 let nextClampNoticeId = 0;
 
+export type RemovedPedestal = {
+  pedestal: PedestalInstance;
+  index: number;
+  facadeMaterial: string | null;
+};
+
 type DeskState = {
   plan: DeskPlan;
+  lastRemovedPedestal: RemovedPedestal | null;
   wings: DeskWings;
   width: number;
   depth: number;
@@ -121,6 +128,8 @@ type DeskState = {
   dismissClampNotice: (id: number) => void;
   addPedestal: () => boolean;
   removePedestal: (id: number) => void;
+  undoRemovePedestal: () => void;
+  dismissRemovedPedestal: () => void;
   selectPedestal: (id: number) => void;
   setPedestalFacadeMaterial: (id: string | null) => void;
   setPedestalWidth: (value: number) => void;
@@ -506,12 +515,14 @@ function finish(
     pedestals: resolved,
     activePedestalId: activeId,
     parkedPedestals: parked,
+    lastRemovedPedestal: null,
   };
 }
 
 export const useDeskConfig = create<DeskState>()((set) => ({
   ...DESK_DEFAULTS,
   plan: "size",
+  lastRemovedPedestal: null,
   activePedestalId: null,
   parkedPedestals: [],
   clampNotices: [],
@@ -877,6 +888,7 @@ export const useDeskConfig = create<DeskState>()((set) => ({
       return {
         pedestals: [...state.pedestals, { ...draft, ...position }],
         activePedestalId: draft.id,
+        lastRemovedPedestal: null,
       };
     });
 
@@ -887,6 +899,7 @@ export const useDeskConfig = create<DeskState>()((set) => ({
       const index = state.pedestals.findIndex((item) => item.id === id);
       if (index < 0) return {};
 
+      const removed = state.pedestals[index];
       const pedestals = state.pedestals.filter((item) => item.id !== id);
       let activePedestalId = state.activePedestalId;
       if (activePedestalId === id) {
@@ -894,13 +907,49 @@ export const useDeskConfig = create<DeskState>()((set) => ({
           pedestals[Math.min(index, pedestals.length - 1)]?.id ?? null;
       }
 
-      return finish(state, {
+      const next = finish(state, {
         pedestals,
         activePedestalId,
         pedestalFacadeMaterial:
           pedestals.length > 0 ? state.pedestalFacadeMaterial : null,
       });
+      return {
+        ...next,
+        lastRemovedPedestal: {
+          pedestal: removed,
+          index,
+          facadeMaterial: state.pedestalFacadeMaterial,
+        },
+      };
     }),
+  undoRemovePedestal: () =>
+    set((state) => {
+      const removed = state.lastRemovedPedestal;
+      if (!removed) return {};
+      if (
+        state.pedestals.some((item) => item.id === removed.pedestal.id) ||
+        state.pedestals.length >= getPedestalLimit(state.wings)
+      ) {
+        return { lastRemovedPedestal: null };
+      }
+
+      const pedestals = [...state.pedestals];
+      pedestals.splice(
+        Math.min(removed.index, pedestals.length),
+        0,
+        removed.pedestal,
+      );
+      return {
+        ...finish(state, {
+          pedestals,
+          activePedestalId: removed.pedestal.id,
+          pedestalFacadeMaterial:
+            state.pedestalFacadeMaterial ?? removed.facadeMaterial,
+        }),
+        lastRemovedPedestal: null,
+      };
+    }),
+  dismissRemovedPedestal: () => set({ lastRemovedPedestal: null }),
   selectPedestal: (id) =>
     set((state) =>
       state.pedestals.some((item) => item.id === id)
@@ -1172,6 +1221,7 @@ export const useDeskConfig = create<DeskState>()((set) => ({
         pedestals,
         activePedestalId: pedestals[0]?.id ?? null,
         parkedPedestals: parked,
+        lastRemovedPedestal: null,
         clampNotices: [],
       };
     }),

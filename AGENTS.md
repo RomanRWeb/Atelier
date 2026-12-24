@@ -52,7 +52,9 @@ panel, a pedestal with a door/knob and an open shelf, a pedestal with three
 sections, a manually turned pedestal, a suspended pedestal, a pair of
 pedestals with shared walnut fronts and its two recoloring states, a desk
 with a back panel, and a print-ready specification sheet — 63 baselines
-across three viewports (186 e2e tests total).
+across three viewports (198 e2e tests total). Functional tests also cover the
+URL FOUC guard, undo of pedestal removal, mobile pedestal cards in the
+specification and 44 px touch targets with minimum UI text sizes.
 
 Unit tests use Vitest (`src/**/*.test.ts`, node environment). They cover
 desk plans and the pedestal validator, section height normalization, the
@@ -60,8 +62,9 @@ opening zone in front of the facades, multiple pedestals, join groups and
 limits, shape constraints, URL round-trips, clamp notices, magnetic pedestal
 clamping, back-panel geometry and pricing, pricing by section format and
 suspension, manual facing, pedestal geometry parts, the outline builder with
-corner highlights, leg/panel geometry, dimension drag mapping, specification
-and estimate building, and the chair options — 240 tests.
+corner highlights, leg/panel geometry, dimension drag mapping, pedestal
+removal undo, specification and estimate building, and the chair options —
+244 tests.
 Keep them DOM-free: pure modules only.
 
 ## Structure

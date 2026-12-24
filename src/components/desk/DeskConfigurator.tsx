@@ -400,6 +400,9 @@ export function DeskConfigurator() {
   const backPanelHeight = useDeskConfig((state) => state.backPanelHeight);
   const backPanelOffset = useDeskConfig((state) => state.backPanelOffset);
   const clampNotices = useDeskConfig((state) => state.clampNotices);
+  const lastRemovedPedestal = useDeskConfig(
+    (state) => state.lastRemovedPedestal,
+  );
   const isCompactViewport = useCompactViewport();
 
   const setPlan = useDeskConfig((state) => state.setPlan);
@@ -428,6 +431,12 @@ export function DeskConfigurator() {
   );
   const addPedestal = useDeskConfig((state) => state.addPedestal);
   const removePedestal = useDeskConfig((state) => state.removePedestal);
+  const undoRemovePedestal = useDeskConfig(
+    (state) => state.undoRemovePedestal,
+  );
+  const dismissRemovedPedestal = useDeskConfig(
+    (state) => state.dismissRemovedPedestal,
+  );
   const selectPedestal = useDeskConfig((state) => state.selectPedestal);
   const setPedestalFacadeMaterial = useDeskConfig(
     (state) => state.setPedestalFacadeMaterial,
@@ -464,6 +473,12 @@ export function DeskConfigurator() {
   const addErrorKey = `${width}:${depth}:${support}:${wings.left ? 1 : 0}:${wings.right ? 1 : 0}`;
   const activeAddError =
     addError?.key === addErrorKey ? addError.message : null;
+
+  useEffect(() => {
+    if (!lastRemovedPedestal) return;
+    const timer = window.setTimeout(dismissRemovedPedestal, 8000);
+    return () => window.clearTimeout(timer);
+  }, [lastRemovedPedestal, dismissRemovedPedestal]);
 
   const activePedestal =
     pedestals.find((item) => item.id === activePedestalId) ??
@@ -618,6 +633,15 @@ export function DeskConfigurator() {
       document
         .querySelector<HTMLButtonElement>('button[aria-label="Добавить тумбу"]')
         ?.focus();
+    });
+  }
+
+  function handleUndoRemovePedestal() {
+    const restoredId = lastRemovedPedestal?.pedestal.id;
+    undoRemovePedestal();
+    if (restoredId === undefined) return;
+    requestAnimationFrame(() => {
+      document.getElementById(`pedestal-tab-${restoredId}`)?.focus();
     });
   }
 
@@ -897,6 +921,21 @@ export function DeskConfigurator() {
           +
         </button>
       </div>
+
+      {lastRemovedPedestal ? (
+        <div className={styles.undoBar}>
+          <span role="status">
+            Тумба {lastRemovedPedestal.index + 1} удалена
+          </span>
+          <button
+            type="button"
+            className={styles.undoButton}
+            onClick={handleUndoRemovePedestal}
+          >
+            Отменить
+          </button>
+        </div>
+      ) : null}
 
       {activeAddError ? (
         <p className={styles.pedestalError} role="status">

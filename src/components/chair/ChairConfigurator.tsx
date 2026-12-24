@@ -54,6 +54,7 @@ export function ChairConfigurator() {
       title="Кресло No.4 — конфигуратор"
       hint="Перетащите, чтобы вращать · Колесо мыши — масштаб"
       canvas={<Scene />}
+      panelWithBar
       panel={
         <div className={styles.panelInner}>
           <PriceBlock
@@ -81,7 +82,7 @@ export function ChairConfigurator() {
             caption={upholsteryCaption}
           />
 
-          <Actions />
+          <Actions compactBar />
 
           <div className={styles.footer}>
             <p>Модель — Poly Haven, CC0 · glTF + Draco</p>

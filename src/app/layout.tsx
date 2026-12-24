@@ -45,7 +45,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="ru"
       className={`${geistSans.variable} ${geistMono.variable}`}
     >
-      <body>{children}</body>
+      <body>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(location.search.length>1)document.documentElement.setAttribute('data-url-pending','1')}catch(e){}",
+          }}
+        />
+        <noscript>
+          <style>{`html[data-url-pending] [data-app-layout]{visibility:visible!important}html[data-url-pending] [data-boot-message]{display:none!important}`}</style>
+        </noscript>
+        {children}
+      </body>
     </html>
   );
 }

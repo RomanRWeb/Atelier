@@ -40,6 +40,49 @@ async function openPlan(page: Page, name: "Размеры" | "Углы" | "Ту�
   await page.getByRole("tab", { name }).click();
 }
 
+// On phones the fixed action bar covers the bottom of the panel. Center the
+// target inside the panel without scrolling the document, and wait for the
+// panel expansion transition triggered by scrolling.
+async function centerInPanel(locator: Locator) {
+  await locator.evaluate((element) => {
+    const panel = element.closest("aside");
+    if (!panel) return;
+    const rect = element.getBoundingClientRect();
+    const panelRect = panel.getBoundingClientRect();
+    panel.scrollTop +=
+      rect.top -
+      panelRect.top -
+      (panel.clientHeight - rect.height) / 2;
+  });
+}
+
+async function waitForPanelSettled(page: Page) {
+  const panel = page.locator("aside").first();
+  let last = "";
+  await expect
+    .poll(
+      async () => {
+        const box = await panel.boundingBox();
+        if (!box) return false;
+        const key = `${Math.round(box.y)}:${Math.round(box.height)}`;
+        const settled = key === last;
+        last = key;
+        return settled;
+      },
+      { timeout: 5_000, intervals: [100, 150] },
+    )
+    .toBe(true);
+}
+
+async function bringIntoView(page: Page, handle: Locator) {
+  await centerInPanel(handle);
+  await waitForPanelSettled(page);
+  await centerInPanel(handle);
+  const box = await handle.boundingBox();
+  expect(box).not.toBeNull();
+  return box!;
+}
+
 async function diagramMmPerPx(
   page: Page,
   width: number,
@@ -295,6 +338,97 @@ test("builds a print-ready specification and estimate", async ({ page }) => {
   ).toHaveScreenshot("desk-spec.png");
 });
 
+test("hides the default config until shared URL state is applied", async ({
+  page,
+}) => {
+  const jsPattern = /\.js(\?.*)?$/;
+  const blockScripts = (route: import("@playwright/test").Route) =>
+    route.abort();
+  const deskUrl =
+    "/desk?w=2400&d=900&m=walnut&s=panel&peds=1&p1x=0&p1z=0&p1w=450&p1d=500";
+
+  await page.route(jsPattern, blockScripts);
+  await page.goto(deskUrl, { waitUntil: "domcontentloaded" });
+  await expect(page.locator("html")).toHaveAttribute("data-url-pending", "1");
+  await expect(page.locator("[data-app-layout]").first()).toHaveCSS(
+    "visibility",
+    "hidden",
+  );
+  await expect(page.getByText("Загружаем конфигурацию…")).toBeVisible();
+
+  await page.unroute(jsPattern, blockScripts);
+  await page.goto(deskUrl);
+  await expect(page.locator("html")).not.toHaveAttribute(
+    "data-url-pending",
+    "1",
+  );
+  await expect(page.getByLabel("Ширина", { exact: true })).toHaveValue("2400");
+  await expect(
+    page.locator('span[aria-live="polite"]').first(),
+  ).not.toHaveText(/27\s*500\s*₽/);
+
+  await page.route(jsPattern, blockScripts);
+  await page.goto("/?frame=steel&upholstery=ivory", {
+    waitUntil: "domcontentloaded",
+  });
+  await expect(page.locator("html")).toHaveAttribute("data-url-pending", "1");
+  await expect(page.locator("[data-app-layout]").first()).toHaveCSS(
+    "visibility",
+    "hidden",
+  );
+
+  await page.unroute(jsPattern, blockScripts);
+  await page.goto("/?frame=steel&upholstery=ivory");
+  await expect(page.locator("html")).not.toHaveAttribute(
+    "data-url-pending",
+    "1",
+  );
+  await expect(page.locator('span[aria-live="polite"]').first()).toHaveText(
+    /34\s*200\s*₽/,
+  );
+  await expect(page.getByRole("button", { name: "Сталь" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});
+
+test("renders pedestal table rows as cards on mobile spec", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(
+    "/desk/spec?w=2400&d=800&m=oak&s=panel&wl=1&w2l=600&d2l=600&wr=1&w2r=700&d2r=700&wpl=1&wpr=1&bp=1&bh=300&bo=200&rn=1&ro=120&ri=180&rc=front-left,front-right,inner-left,inner-right&peds=2&p1x=-220&p1z=-350&p1w=450&p1d=500&p1h=profile&p1rows=330:drawer,330:door&p2x=230&p2z=-350&p2w=450&p2d=500&p2h=knob&p2rows=330:drawer,330:shelf&pm=walnut",
+  );
+  const table = page.locator("article table").first();
+  await expect(table).toBeVisible();
+  await expect(page.locator("html")).not.toHaveAttribute(
+    "data-url-pending",
+    "1",
+  );
+  await expect(table.locator("thead")).toBeHidden();
+  const firstRow = table.locator("tbody tr").first();
+  await expect(firstRow.locator("td").nth(1)).toHaveAttribute(
+    "data-label",
+    "Габариты",
+  );
+  await expect(firstRow.locator("td").nth(2)).toHaveAttribute(
+    "data-label",
+    "Центр X / Y",
+  );
+  await expect(firstRow).toContainText("450 × 500");
+  await expect(firstRow).toContainText("Профиль");
+  await expect(firstRow).toContainText("Орех");
+  const overflow = await page.evaluate(() => {
+    const wrap = document.querySelector("table")?.parentElement;
+    return {
+      wrap: wrap ? wrap.scrollWidth - wrap.clientWidth : 0,
+      doc:
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    };
+  });
+  expect(overflow.wrap).toBeLessThanOrEqual(0);
+  expect(overflow.doc).toBeLessThanOrEqual(0);
+});
+
 test("recolors pedestals when the shared facade material changes", async ({
   page,
 }) => {
@@ -304,6 +438,12 @@ test("recolors pedestals when the shared facade material changes", async ({
   );
   await openPlan(page, "Тумба");
   const materials = page.getByRole("group", { name: "Фасады тумб" });
+  // Center the swatches from the test itself. Without this, clicking a swatch
+  // lets Playwright auto-scroll while the panel expands on the first scroll,
+  // so the screenshot can land at slightly different scroll offsets.
+  await centerInPanel(materials);
+  await waitForPanelSettled(page);
+  await centerInPanel(materials);
 
   await materials.getByRole("button", { name: "Белый" }).click();
   await expect(page).toHaveURL(/pm=white/);
@@ -442,8 +582,7 @@ test("drags the width handle and steps it with the keyboard", async ({
   await page.goto("/desk?w=1600&d=800&m=oak&s=legs");
   const handle = page.getByRole("slider", { name: "Ширина основы" });
   await expect(handle).toHaveAttribute("aria-valuenow", "1600");
-  const box = await handle.boundingBox();
-  expect(box).not.toBeNull();
+  const box = await bringIntoView(page, handle);
   const mmPerPx = await diagramMmPerPx(page, 1_600, 800);
 
   const centerX = box!.x + box!.width / 2;
@@ -495,35 +634,12 @@ test("drags the base depth, wing width and wing depth handles", async ({
     name: "Глубина правого крыла",
   });
 
-  async function bringIntoView(handle: Locator) {
-    await handle.evaluate((element) => {
-      element.scrollIntoView({ block: "center", inline: "nearest" });
-    });
-    let last = "";
-    await expect
-      .poll(
-        async () => {
-          const box = await handle.boundingBox();
-          if (!box) return "none";
-          const key = `${Math.round(box.x)}:${Math.round(box.y)}`;
-          if (key === last) return key;
-          last = key;
-          return "";
-        },
-        { timeout: 5_000, intervals: [50, 100] },
-      )
-      .not.toBe("");
-    const box = await handle.boundingBox();
-    expect(box).not.toBeNull();
-    return box!;
-  }
-
   async function drag(
     handle: Locator,
     deltaX: number,
     deltaY: number,
   ) {
-    const box = await bringIntoView(handle);
+    const box = await bringIntoView(page, handle);
     const x = box.x + box.width / 2;
     const y = box.y + box.height / 2;
     await page.mouse.move(x, y);
@@ -778,6 +894,32 @@ test("adds pedestals up to the shape limit and switches tabs", async ({
   await expect(price).toHaveText(/44\s*300\s*₽/);
 });
 
+test("undoes the last removed pedestal with its sections", async ({
+  page,
+}) => {
+  await openDesk(
+    page,
+    "/desk?w=1600&d=800&m=oak&s=legs&peds=2&p1x=0&p1z=0&p1w=450&p1d=500&p1h=profile&p2x=450&p2z=0&p2w=450&p2d=500&p2h=knob&pm=walnut",
+  );
+  await openPlan(page, "Тумба");
+  await page.getByRole("tab", { name: "Тумба 2" }).click();
+  await page.getByLabel("Формат секции 2").selectOption("door");
+  await expect(page).toHaveURL(/p2rows=330:drawer,330:door/);
+
+  await page.getByRole("button", { name: "Удалить тумбу 2" }).click();
+  await expect(page).toHaveURL(/peds=1/);
+  await expect(page.getByText("Тумба 2 удалена")).toBeVisible();
+
+  await page.getByRole("button", { name: "Отменить" }).click();
+  await expect(page).toHaveURL(/peds=2/);
+  await expect(page).toHaveURL(/p2rows=330:drawer,330:door/);
+  const restoredTab = page.getByRole("tab", { name: "Тумба 2" });
+  await expect(restoredTab).toHaveAttribute("aria-selected", "true");
+  await expect(restoredTab).toBeFocused();
+  await expect(page.getByLabel("Формат секции 2")).toHaveValue("door");
+  await expect(page.getByText("Тумба 2 удалена")).toHaveCount(0);
+});
+
 test("activates a pedestal by clicking it on the diagram", async ({ page }) => {
   await page.goto(
     "/desk?w=1600&d=800&m=oak&s=legs&peds=2&p1x=0&p1z=0&p1w=450&p1d=500&p1h=profile&p2x=450&p2z=0&p2w=450&p2d=500&p2h=knob",
@@ -913,20 +1055,14 @@ test("rejects placing the pedestal in front of a leg", async ({ page }) => {
   );
   await openPlan(page, "Тумба");
   const handle = page.getByRole("button", { name: /Тумба 1: 450 на 500/ });
-  const before = await handle.boundingBox();
-  expect(before).not.toBeNull();
+  const box = await bringIntoView(page, handle);
 
-  const dx = (before!.width / 450) * 540;
-  await page.mouse.move(
-    before!.x + before!.width / 2,
-    before!.y + before!.height / 2,
-  );
+  const dx = (box.width / 450) * 540;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
-  await page.mouse.move(
-    before!.x + before!.width / 2 + dx,
-    before!.y + before!.height / 2,
-    { steps: 6 },
-  );
+  await page.mouse.move(box.x + box.width / 2 + dx, box.y + box.height / 2, {
+    steps: 6,
+  });
   await page.mouse.up();
 
   await expect(page).toHaveURL(/p1x=0/);
@@ -960,14 +1096,13 @@ test("magnetizes the pedestal center to the cursor", async ({ page }) => {
   );
   await openPlan(page, "Тумба");
   const handle = page.getByRole("button", { name: /Тумба 1: 450 на 500/ });
-  const box = await handle.boundingBox();
-  expect(box).not.toBeNull();
+  const box = await bringIntoView(page, handle);
 
-  const centerX = box!.x + box!.width / 2;
-  const centerY = box!.y + box!.height / 2;
-  const shift = (box!.width / 450) * 100;
+  const centerX = box.x + box.width / 2;
+  const centerY = box.y + box.height / 2;
+  const shift = (box.width / 450) * 100;
 
-  await page.mouse.move(box!.x + 2, centerY);
+  await page.mouse.move(box.x + 2, centerY);
   await page.mouse.down();
   await page.mouse.move(centerX + shift, centerY, { steps: 6 });
   await page.mouse.up();
@@ -990,23 +1125,17 @@ test("clamps a dragged pedestal to the tabletop and side panel", async ({
   );
   await openPlan(page, "Тумба");
   const handle = page.getByRole("button", { name: /Тумба 1: 450 на 500/ });
-  const box = await handle.boundingBox();
+  const box = await bringIntoView(page, handle);
   const diagram = await page
     .getByRole("img", { name: /Вид сверху/ })
     .boundingBox();
-  expect(box).not.toBeNull();
   expect(diagram).not.toBeNull();
 
-  await page.mouse.move(
-    box!.x + box!.width / 2,
-    box!.y + box!.height / 2,
-  );
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
-  await page.mouse.move(
-    diagram!.x + diagram!.width - 2,
-    box!.y + box!.height / 2,
-    { steps: 8 },
-  );
+  await page.mouse.move(diagram!.x + diagram!.width - 2, box.y + box.height / 2, {
+    steps: 8,
+  });
   await page.mouse.up();
 
   await expect(page).toHaveURL(/p1x=540/);
@@ -1023,23 +1152,22 @@ test("drags the pedestal on the cabinet plan", async ({ page }) => {
   );
   await openPlan(page, "Тумба");
   const handle = page.getByRole("button", { name: /Тумба 1: 450 на 500/ });
-  const before = await handle.boundingBox();
-  expect(before).not.toBeNull();
+  const before = await bringIntoView(page, handle);
 
   await page.mouse.move(
-    before!.x + before!.width / 2,
-    before!.y + before!.height / 2,
+    before.x + before.width / 2,
+    before.y + before.height / 2,
   );
   await page.mouse.down();
   await page.mouse.move(
-    before!.x + before!.width / 2 - 90,
-    before!.y + before!.height / 2,
+    before.x + before.width / 2 - 90,
+    before.y + before.height / 2,
     { steps: 6 },
   );
   await page.mouse.up();
 
   const after = await handle.boundingBox();
-  expect(after!.x).toBeLessThan(before!.x - 15);
+  expect(after!.x).toBeLessThan(before.x - 15);
   await expect(page).not.toHaveURL(/p1x=540/);
 });
 
@@ -1338,6 +1466,77 @@ test("quantizes desk dimensions to the step and keeps price in sync", async ({
   await expect(
     page.locator("table tfoot tr").last().locator("td").last(),
   ).toContainText(priceText);
+});
+
+test("keeps touch targets and UI text sizes comfortable on mobile", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openDesk(
+    page,
+    "/desk?w=1600&d=800&m=oak&s=panel&peds=1&p1x=0&p1z=0&p1w=450&p1d=500&rn=1&rc=front-left",
+  );
+
+  const fonts = await page.evaluate(() => {
+    const size = (selector: string) => {
+      const el = document.querySelector(selector);
+      return el ? parseFloat(getComputedStyle(el).fontSize) : 0;
+    };
+    return {
+      planTab: size('[role="tab"][class*="planTab"]'),
+      field: size('label[class*="field"]'),
+      input: size('input[aria-label="Ширина"]'),
+      priceNote: size('[class*="priceNote"]'),
+      dimLabel: size('svg text[class*="dimLabel"]'),
+      areaLabel: size('svg text[class*="areaLabel"]'),
+      segment: size('button[class*="segment"]'),
+    };
+  });
+  expect(fonts.planTab).toBeGreaterThanOrEqual(13);
+  expect(fonts.field).toBeGreaterThanOrEqual(12);
+  expect(fonts.input).toBeGreaterThanOrEqual(13);
+  expect(fonts.priceNote).toBeGreaterThanOrEqual(12);
+  expect(fonts.dimLabel).toBeGreaterThanOrEqual(12);
+  expect(fonts.areaLabel).toBeGreaterThanOrEqual(12);
+  expect(fonts.segment).toBeGreaterThanOrEqual(13);
+
+  await openPlan(page, "Тумба");
+  async function collectSmallTargets() {
+    return page.evaluate(() => {
+      const selector =
+        'a[href], button, input:not([type="hidden"]):not([type="checkbox"]), select, textarea, [role="tab"], [role="slider"], label[class*="checkRow"]';
+      const items: Array<{ label: string; width: number; height: number }> =
+        [];
+      for (const el of document.querySelectorAll<HTMLElement>(selector)) {
+        const style = getComputedStyle(el);
+        if (
+          style.display === "none" ||
+          style.visibility === "hidden" ||
+          el.closest('[aria-hidden="true"]')
+        ) {
+          continue;
+        }
+        const rect = el.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) continue;
+        if (rect.width < 43.5 || rect.height < 43.5) {
+          items.push({
+            label:
+              el.getAttribute("aria-label") ??
+              el.textContent?.trim().replace(/\s+/g, " ").slice(0, 30) ??
+              "",
+            width: Math.round(rect.width),
+            height: Math.round(rect.height),
+          });
+        }
+      }
+      return items;
+    });
+  }
+  expect(await collectSmallTargets()).toEqual([]);
+
+  await page.getByRole("button", { name: "Удалить тумбу 1" }).click();
+  await expect(page.getByRole("button", { name: "Отменить" })).toBeVisible();
+  expect(await collectSmallTargets()).toEqual([]);
 });
 
 test.describe("responsive layout", () => {

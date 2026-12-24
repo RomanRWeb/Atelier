@@ -96,6 +96,7 @@ export function Workspace({
         className={`${styles.layout} ${
           compact ? styles.layoutCompact : ""
         }`}
+        data-app-layout
       >
         <main className={styles.stage}>
           <div className={styles.canvas}>{canvas}</div>
@@ -111,6 +112,13 @@ export function Workspace({
         >
           {panel}
         </aside>
+      </div>
+      <div
+        className={styles.bootMessage}
+        data-boot-message
+        aria-hidden="true"
+      >
+        Загружаем конфигурацию…
       </div>
     </div>
   );

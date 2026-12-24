@@ -8,6 +8,10 @@ import {
 } from "@/lib/config/url";
 import { useConfig } from "@/store/useConfig";
 
+function clearUrlPending() {
+  document.documentElement.removeAttribute("data-url-pending");
+}
+
 /**
  * Keeps the URL query string and the configurator state in sync.
  *
@@ -41,6 +45,7 @@ export function useUrlSync() {
         return;
       }
       applied.current = true;
+      clearUrlPending();
     }
 
     const nextSearch = buildConfigSearch({ frame, upholstery });

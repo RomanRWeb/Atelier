@@ -56,6 +56,10 @@ function toPedestalData(pedestal: PedestalInstance): PedestalData {
   return data;
 }
 
+function clearUrlPending() {
+  document.documentElement.removeAttribute("data-url-pending");
+}
+
 /**
  * Keeps the desk URL query string and state in sync. The URL is the source
  * of truth on mount; afterwards state drives it via `replaceState`.
@@ -124,6 +128,7 @@ export function useDeskUrlSync() {
 
       if (!matches) return;
       applied.current = true;
+      clearUrlPending();
     }
 
     const nextSearch = buildDeskSearch({

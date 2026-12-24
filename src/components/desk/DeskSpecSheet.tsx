@@ -2,6 +2,7 @@
 
 import {
   Fragment,
+  useEffect,
   useMemo,
   useSyncExternalStore,
 } from "react";
@@ -35,6 +36,11 @@ export function DeskSpecSheet() {
     getSearch,
     getServerSearch,
   );
+
+  useEffect(() => {
+    document.documentElement.removeAttribute("data-url-pending");
+  }, []);
+
   const prepared = useMemo<PreparedSpec | null>(() => {
     if (search === null) return null;
 
@@ -227,7 +233,7 @@ export function DeskSpecSheet() {
         {spec.pedestals.length > 0 ? (
           <section className={styles.section}>
             <h2 className={styles.sectionTitle}>Тумбы</h2>
-            <div className={styles.tableWrap}>
+            <div className={`${styles.tableWrap} ${styles.tableWrapCards}`}>
               <table className={styles.pedestalTable}>
                 <thead>
                   <tr>
@@ -244,26 +250,51 @@ export function DeskSpecSheet() {
                 <tbody>
                   {spec.pedestals.map((pedestal) => (
                     <tr key={pedestal.index}>
-                      <td>{pedestal.index}</td>
-                      <td>
-                        {pedestal.width} × {pedestal.depth}
-                      </td>
-                      <td>
-                        {pedestal.centerFromLeft} / {pedestal.centerFromBack}
-                      </td>
-                      <td>
-                        {pedestal.facingLabel}
-                        {pedestal.manualFacing ? " · вручную" : ""}
-                      </td>
-                      <td>{pedestal.mountingLabel}</td>
-                      <td>{pedestal.rowsSummary}</td>
-                      <td>
-                        <span>{pedestal.handleLabel}</span>
-                        <span className={styles.itemDetail}>
-                          {pedestal.facadeMaterialLabel}
+                      <td data-label="Тумба">
+                        <span className={styles.cellValue}>
+                          {pedestal.index}
                         </span>
                       </td>
-                      <td>{pedestal.note ?? "—"}</td>
+                      <td data-label="Габариты">
+                        <span className={styles.cellValue}>
+                          {pedestal.width} × {pedestal.depth}
+                        </span>
+                      </td>
+                      <td data-label="Центр X / Y">
+                        <span className={styles.cellValue}>
+                          {pedestal.centerFromLeft} /{" "}
+                          {pedestal.centerFromBack}
+                        </span>
+                      </td>
+                      <td data-label="Направление фасадов">
+                        <span className={styles.cellValue}>
+                          {pedestal.facingLabel}
+                          {pedestal.manualFacing ? " · вручную" : ""}
+                        </span>
+                      </td>
+                      <td data-label="Установка">
+                        <span className={styles.cellValue}>
+                          {pedestal.mountingLabel}
+                        </span>
+                      </td>
+                      <td data-label="Секции">
+                        <span className={styles.cellValue}>
+                          {pedestal.rowsSummary}
+                        </span>
+                      </td>
+                      <td data-label="Ручка / материал">
+                        <span className={styles.cellValue}>
+                          <span>{pedestal.handleLabel}</span>
+                          <span className={styles.itemDetail}>
+                            {pedestal.facadeMaterialLabel}
+                          </span>
+                        </span>
+                      </td>
+                      <td data-label="Примечание">
+                        <span className={styles.cellValue}>
+                          {pedestal.note ?? "—"}
+                        </span>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
